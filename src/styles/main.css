@@ -35,7 +35,10 @@ html.lenis, html.lenis body { height: auto; }
   pointer-events: none;
 }
 .hud__brand { font: 400 1.35rem/1 var(--font-display); }
+.hud__data { display: grid; justify-items: end; gap: 0.45rem; }
 .hud__alt { font-size: 0.95rem; color: var(--snow-dim); }
+.hud__turns { font-size: 0.85rem; color: var(--snow-dim); }
+.hud__turns b { font-weight: 500; color: var(--snow); font-variant-numeric: tabular-nums; }
 .hud__alt b { font: 500 1.35rem/1 var(--font-data); color: var(--snow); font-variant-numeric: tabular-nums; }
 
 #track { position: relative; z-index: 2; }

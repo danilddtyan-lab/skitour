@@ -68,14 +68,16 @@ export class Stage {
     u.uPointer.value.lerp(this.pointerTarget, this.q.reduced ? 0 : k * 0.4);
     u.uWind.value.x = 0.3 + u.uAltitude.value * 1.4; // выше — ветренее
 
-    // Скролл = путь вверх по кулуару; лёгкая змейка предвещает серпантин.
-    const a = u.uAltitude.value;
-    const z = 18 - a * 82;
-    const x = Math.sin(a * Math.PI * 5) * 1.4;
+        // Камера идёт по серпантину и смотрит вдоль лыжни: на разворотах взгляд сам переходит на другой борт.
+    const a = u.uAltitude.value * 0.97;
     const p = u.uPointer.value;
     const cam = this.camera.position;
-    cam.set(x + p.x * 0.6, Terrain.eyeAt(x, z) + p.y * 0.3, z);
-    this.look.set(x * 0.5 + p.x * 2, Terrain.eyeAt(0, z - 12) - 0.6, z - 12);
+    this.terrain.eye(a, cam);
+    this.terrain.eye(a + 0.035, this.look);
+    cam.x += p.x * 0.5;
+    cam.y += p.y * 0.3;
+    this.look.x += p.x * 1.5;
+    this.look.y -= 0.35;
     this.camera.lookAt(this.look);
     this.snow.points.position.set(cam.x, cam.y, cam.z - 10); // снегопад всегда вокруг зрителя
 

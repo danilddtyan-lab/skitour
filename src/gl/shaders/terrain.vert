@@ -20,7 +20,7 @@ float ridged(vec2 p) {
 // Склон растёт от зрителя (-z). По оси x = 0 — гладкий кулуар, по которому идёт лыжня.
 // Та же формула без шума продублирована в Terrain.eyeAt() — менять синхронно.
 float height(vec2 p) {
-  float couloir = exp(-p.x * p.x / 28.0);
+  float couloir = exp(-p.x * p.x / 40.0);
   return -p.y * 0.38 + abs(p.x) * 0.22 + ridged(p * 0.07) * 7.0 * (1.0 - 0.85 * couloir) - couloir * 1.2;
 }
 

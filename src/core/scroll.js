@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { TURNS } from '../gl/Terrain.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,10 +24,14 @@ export function initScroll(stage, q) {
   });
 
   const altEl = document.querySelector('[data-alt]');
+  const turnsEl = document.querySelector('[data-turns]');
   let shown = TRAILHEAD;
+  let turns = 0;
   stage.onFrame = (a) => {
     const m = Math.round(TRAILHEAD + (SUMMIT - TRAILHEAD) * a);
     if (m !== shown) altEl.textContent = shown = m;
+    const n = Math.min(TURNS, Math.floor(a * (TURNS + 1)));
+    if (n !== turns) turnsEl.textContent = turns = n;
   };
 
   gsap.utils.toArray('.beat').forEach((el) => {
