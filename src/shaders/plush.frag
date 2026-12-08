@@ -7,10 +7,10 @@ uniform float uBack;
 varying vec2 vUv;
 
 const vec3 PLUSH = vec3(1.0, 0.43, 0.08);    // оранжевый нейлон
-const vec3 ROOT = vec3(0.46, 0.13, 0.02);    // затенённое основание ворса
+const vec3 ROOT = vec3(0.47, 0.14, 0.035);    // затенённое основание ворса
 const vec3 BACKING = vec3(0.14, 0.045, 0.012); // тканая основа между ворсинками
 const float CELL = 3.0;                       // шаг ворсинок, CSS px
-const float LEN = 11.0;                       // длина уложенной ворсинки, CSS px
+const float LEN = FIBER_LENGTH;                       // длина уложенной ворсинки, CSS px
 
 vec3 hash3(vec2 p) {
   vec3 q = vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)));
@@ -30,17 +30,19 @@ void main() {
   float bestZ = -1.0, cover = 0.0;
   vec4 hit = vec4(0.0); // t вдоль ворсинки, расстояние/толщина, оттенок, покрытие
   vec2 fdir = dir;
-  for (int j = -2; j <= 2; j++) {
-    for (int i = -2; i <= 2; i++) {
+  for (int j = -RADIUS; j <= RADIUS; j++) {
+    for (int i = -RADIUS; i <= RADIUS; i++) {
       vec2 cell = c0 + vec2(i, j);
       vec3 r = hash3(cell);
       float a = (r.z - 0.5) * 0.55;
       vec2 fd = mat2(cos(a), sin(a), -sin(a), cos(a)) * dir;
-      float len = LEN * lean * (0.75 + 0.5 * r.x) + 1.2;
+      float len = LEN * lean * (0.7 + 0.65 * r.x) + 1.25;
       vec2 ap = p - (cell + r.xy) * CELL;
       float t = clamp(dot(ap, fd) / len, 0.0, 1.0);
-      float w = 0.8 + 0.35 * r.y;
-      float d = length(ap - fd * t * len);
+      vec2 side = vec2(-fd.y, fd.x);
+      float curl = (r.z - 0.5) * 2.0 * t * t * lean;
+      float w = mix(1.15, 0.48, t) * (0.85 + 0.34 * r.y);
+      float d = length(ap - fd * t * len - side * curl);
       float cov = 1.0 - smoothstep(w - aa, w + aa, d);
       float z = t + r.z * 0.35; // кончик лежит поверх чужих корней
       cover = max(cover, cov);
@@ -57,12 +59,18 @@ void main() {
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float TL = dot(T, L), TH = dot(T, H);
   float diff = sqrt(max(1.0 - TL * TL, 0.0));
-  float spec = pow(sqrt(max(1.0 - TH * TH, 0.0)), 70.0);
+  float spec = pow(sqrt(max(1.0 - TH * TH, 0.0)), 30.0);
+  float alongGrain = smoothstep(-0.85, 0.8, dot(fdir, vec2(0.0, -1.0)));
+  float sheen = mix(0.28, 1.0, alongGrain) * (0.5 + 0.5 * lay);
   float round = sqrt(max(1.0 - hit.y * hit.y, 0.0)); // ворсинка — цилиндр, середина светлее краёв
 
   vec3 fiber = mix(ROOT, PLUSH, smoothstep(0.0, 0.8, max(hit.x, 1.0 - lean))) * (0.85 + 0.3 * hit.z);
-  vec3 col = fiber * (0.3 + 0.85 * diff) * (0.55 + 0.45 * round) + vec3(1.0, 0.82, 0.58) * spec * 0.55 * round;
-  col = mix(BACKING, col, cover);
+  vec3 col = fiber * (0.73 + 0.36 * diff) * (0.69 + 0.31 * round) * mix(0.78, 1.12, alongGrain)
+      + vec3(1.0, 0.75, 0.40) * spec * 0.27 * round * sheen;
+  vec2 yarn = sin(p * vec2(2.02, 1.39));
+  float weave = (yarn.x * yarn.y + 1.0) * 0.5;
+  vec3 bed = mix(BACKING, ROOT * 0.94, 0.38 + 0.17 * weave + 0.27 * lay);
+  col = mix(bed, col, cover);
   col *= 0.82 + 0.28 * (1.0 - smoothstep(0.0, 1.5, length(vUv - vec2(0.15, 1.0)))); // свет лампы сверху слева
   col += (hash3(gl_FragCoord.xy).x - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);

@@ -23,3 +23,16 @@ h1 { font: 400 clamp(5rem, 22vw, 20rem)/0.85 var(--font-display); letter-spacing
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+body {
+  background: #df5b16 url('./nap-still.svg') 0 0 / 152px 162px repeat;
+}
+#gl { visibility: hidden; }
+#gl[data-ready="true"] { visibility: visible; }
+h1 { font-size: clamp(3rem, 21vw, 20rem); }
+.lead, .line { text-shadow: 0 0 10px #ffab6d; }
+@media (prefers-reduced-motion: reduce) {
+  #gl { display: none; }
+}
+.brushing, #gl[data-ready="true"] ~ main .still { display: none; }
+#gl[data-ready="true"] ~ main .brushing { display: inline; }

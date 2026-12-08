@@ -6,9 +6,10 @@ import plushFrag from './shaders/plush.frag?raw';
 // Ворс камуса во весь экран. Поле направления ворса живёт в паре half-float текстур (ping-pong):
 // курсор и палец его расчёсывают, скролл сдвигает вместе со страницей, ворс медленно ложится обратно к пятке.
 export class Plush {
-  constructor(canvas, { dpr, low }) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(dpr);
+  constructor(canvas, { dpr, low, context }) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance' });
+    this.dpr = dpr;
+    this.low = low;
 
     const n = low ? 160 : 320;
     const opts = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
@@ -30,6 +31,7 @@ export class Plush {
     this.plushMat = new THREE.ShaderMaterial({
       vertexShader: quadVert,
       fragmentShader: plushFrag,
+      defines: { RADIUS: low ? 1 : 2, FIBER_LENGTH: low ? '6.0' : '11.0' },
       uniforms: { uNap: { value: null }, uDpr: { value: dpr }, uScroll: { value: 0 }, uBack: { value: 0 } },
     });
 
@@ -39,22 +41,31 @@ export class Plush {
     this.lastScroll = scrollY;
     this.back = 0;
     this.age = 0;
+    this.quiet = 0;
     this.clock = new THREE.Clock();
 
-    const move = (x, y) => this.brush.set(x / innerWidth, 1 - y / innerHeight);
-    addEventListener('pointermove', (e) => move(e.clientX, e.clientY), { passive: true });
-    addEventListener('touchmove', (e) => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-    addEventListener('touchstart', (e) => {
-      move(e.touches[0].clientX, e.touches[0].clientY);
-      this.prev.copy(this.brush); // новое касание не чешет от старой точки
-    }, { passive: true });
+    const move = (e) => {
+      if (e.pointerType === 'touch' && e.buttons === 0 && e.type === 'pointermove') return;
+      this.brush.set(e.clientX / innerWidth, 1 - e.clientY / innerHeight);
+      if (!this.hadPointer || e.type === 'pointerdown') this.prev.copy(this.brush);
+      this.hadPointer = true;
+    };
+    addEventListener('pointermove', move, { passive: true });
+    addEventListener('pointerdown', move, { passive: true });
+    addEventListener('pointercancel', () => { this.hadPointer = false; });
+    document.documentElement.addEventListener('pointerleave', () => { this.hadPointer = false; });
     addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => (this.paused = document.hidden));
     this.resize();
   }
 
   resize() {
+    const budget = this.low ? 580_000 : 1_650_000;
+    const dpr = Math.min(this.dpr, Math.sqrt(budget / Math.max(1, innerWidth * innerHeight)));
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(innerWidth, innerHeight, false);
+    this.plushMat.uniforms.uDpr.value = dpr;
+    this.quiet = 0;
     this.napMat.uniforms.uAspect.value = innerWidth / innerHeight;
   }
 
@@ -71,6 +82,8 @@ export class Plush {
     this.back += (THREE.MathUtils.clamp((-dy / innerHeight) * 25, 0, 1) - this.back) * (1 - Math.pow(0.002, dt));
     this.stroke.set((this.brush.x - this.prev.x) * (innerWidth / innerHeight), this.brush.y - this.prev.y);
     this.prev.copy(this.brush);
+    this.quiet = Math.abs(dy) > 0.01 || this.stroke.lengthSq() > 0.0000001 ? 0 : this.quiet + dt;
+    if (this.quiet > 22) return;
 
     const u = this.napMat.uniforms;
     u.uPrev.value = this.nap[0].texture;
@@ -87,6 +100,7 @@ export class Plush {
     p.uScroll.value = scrollY;
     p.uBack.value = this.back;
     this.#pass(this.plushMat, null);
+    if (!this.renderer.domElement.dataset.ready) this.renderer.domElement.dataset.ready = 'true';
   }
 
   #pass(material, target) {
