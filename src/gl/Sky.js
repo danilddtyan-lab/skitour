@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import palette from './shaders/palette.glsl?raw';
 import vertexShader from './shaders/sky.vert?raw';
 import fragmentShader from './shaders/sky.frag?raw';
 
@@ -9,7 +8,7 @@ export class Sky {
   constructor(uniforms) {
     this.mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
-      new THREE.ShaderMaterial({ vertexShader, fragmentShader: palette + fragmentShader, uniforms, depthWrite: false, depthTest: false })
+      new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthWrite: false, depthTest: false })
     );
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1;
