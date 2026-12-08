@@ -25,10 +25,8 @@ void main() {
   float t = uAltitude;
 
   // Сумерки -> альпенглоу -> ясное утро
-  vec3 zenith = mix(vec3(0.03, 0.045, 0.12), vec3(0.16, 0.19, 0.38), smoothstep(0.0, 0.55, t));
-  zenith = mix(zenith, vec3(0.24, 0.42, 0.74), smoothstep(0.55, 1.0, t));
-  vec3 horizon = mix(vec3(0.11, 0.12, 0.24), vec3(0.95, 0.69, 0.65), smoothstep(0.05, 0.5, t));
-  horizon = mix(horizon, vec3(0.74, 0.84, 0.95), smoothstep(0.6, 1.0, t));
+  vec3 zenith = palZenith(t);
+  vec3 horizon = palHorizon(t);
   vec3 col = mix(horizon, zenith, pow(smoothstep(0.2, 1.0, uv.y), 0.8));
 
   for (int i = 0; i < 3; i++) {
