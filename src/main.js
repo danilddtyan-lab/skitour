@@ -1,22 +1,30 @@
-import './styles/main.css';
-import { detectQuality } from './core/quality.js';
-import { Loader } from './core/Loader.js';
-import { initScroll } from './core/scroll.js';
-import { Stage } from './gl/Stage.js';
+import './styles.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { Plush } from './Plush.js';
 
-const quality = detectQuality();
-document.documentElement.classList.toggle('is-low', quality.low);
+gsap.registerPlugin(ScrollTrigger);
 
-const stage = new Stage(document.getElementById('gl'), quality);
-const loader = new Loader(document.getElementById('loader'));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const low = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4;
 
-loader
-  .run([
-    ['Едем к парковке', () => document.fonts.ready],
-    ['Компилируем снег', () => stage.compile()],
-    ['Надеваем налобник', () => stage.warmup()],
-  ])
-  .then(() => {
-    stage.start();
-    initScroll(stage, quality);
+new Plush(document.getElementById('gl'), { dpr: Math.min(devicePixelRatio || 1, low ? 1.5 : 2), low }).start();
+
+if (!reduced) {
+  const lenis = new Lenis({ lerp: 0.08 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+gsap.utils.toArray('section').forEach((el) => {
+  gsap.from(el.children, {
+    autoAlpha: 0,
+    y: reduced ? 0 : 28,
+    duration: 1,
+    stagger: 0.1,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 65%', toggleActions: 'play none none reverse' },
   });
+});

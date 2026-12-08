@@ -1,3 +1,5 @@
-# Высота / Skitour
+# Камус
 
-Исходная версия из ZIP 5.
+Интерактивный проект на Three.js и Vite.
+
+Запуск: `npm install && npm run dev`.

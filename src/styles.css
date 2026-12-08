@@ -1,0 +1,25 @@
+:root {
+  --ink: #1c0a02;
+  --font-display: 'Forum', 'Times New Roman', serif;
+  --font-text: 'Golos Text', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { background: #ff6d14; color: var(--ink); font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+main { position: relative; z-index: 1; pointer-events: none; }
+section {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 clamp(1.5rem, 9vw, 10rem);
+}
+section:nth-child(even) { align-items: flex-end; text-align: right; }
+h1 { font: 400 clamp(5rem, 22vw, 20rem)/0.85 var(--font-display); letter-spacing: -0.03em; }
+.lead { margin-top: 1.5rem; font-size: clamp(1.05rem, 1.7vw, 1.4rem); font-weight: 500; max-width: 30ch; }
+.line { font: 400 clamp(2rem, 5.5vw, 4.5rem)/1.02 var(--font-display); max-width: 16ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
