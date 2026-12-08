@@ -1,0 +1,53 @@
+:root {
+  --night: #0a0f24;
+  --snow: #eef3fb;
+  --snow-dim: rgba(238, 243, 251, 0.62);
+  --alpenglow: #f3b1a6;
+  --font-display: 'Forum', 'Times New Roman', serif;
+  --font-data: 'Golos Text', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { background: var(--night); color: var(--snow); font-family: var(--font-data); -webkit-font-smoothing: antialiased; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+#loader {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid; place-content: center; justify-items: center; gap: 1.25rem;
+  background: var(--night);
+}
+.loader__alt { font: 400 clamp(4rem, 16vw, 11rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.loader__alt small { font-size: 0.22em; margin-left: 0.3em; color: var(--snow-dim); }
+.loader__bar { width: min(280px, 60vw); height: 1px; background: rgba(238, 243, 251, 0.14); }
+.loader__bar i { display: block; height: 100%; background: var(--alpenglow); transform: scaleX(0); transform-origin: left; }
+.loader__step { color: var(--snow-dim); font-size: 0.95rem; }
+
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) clamp(1.25rem, 4vw, 2.5rem) 0;
+  pointer-events: none;
+}
+.hud__brand { font: 400 1.35rem/1 var(--font-display); }
+.hud__alt { font-size: 0.95rem; color: var(--snow-dim); }
+.hud__alt b { font: 500 1.35rem/1 var(--font-data); color: var(--snow); font-variant-numeric: tabular-nums; }
+
+#track { position: relative; z-index: 2; }
+.beat {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 clamp(1.5rem, 9vw, 10rem);
+}
+.beat:nth-child(even) { align-items: flex-end; text-align: right; }
+.beat h1 { font: 400 clamp(3rem, 9vw, 8.5rem)/0.92 var(--font-display); letter-spacing: -0.02em; max-width: 11ch; }
+.beat__note { margin-top: 1.75rem; color: var(--snow-dim); font-size: clamp(1rem, 1.4vw, 1.15rem); max-width: 34ch; }
+.beat__line { font: 400 clamp(2rem, 5vw, 4.25rem)/1.02 var(--font-display); max-width: 15ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

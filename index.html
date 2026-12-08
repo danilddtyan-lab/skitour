@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Высота — один скитур от парковки до пухляка</title>
+  <meta name="description" content="Иммерсивный скитур: подъём на камусах, развороты серпантина, вершина и спуск по целине.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div id="loader" role="status" aria-live="polite">
+    <p class="loader__alt"><span data-loader-value>0</span><small>м</small></p>
+    <div class="loader__bar"><i data-loader-bar></i></div>
+    <p class="loader__step" data-loader-step>Едем к парковке</p>
+  </div>
+
+  <header class="hud">
+    <span class="hud__brand">Высота</span>
+    <span class="hud__alt" aria-label="Текущая высота"><b data-alt>1240</b> м</span>
+  </header>
+
+  <main id="track">
+    <section class="beat">
+      <h1>Подъём начинается до&nbsp;рассвета</h1>
+      <p class="beat__note">4:40, парковка, 1240&nbsp;м. Листай вниз — это шаги.</p>
+    </section>
+    <section class="beat">
+      <p class="beat__line">Камусы держат. Шаг, скольжение, шаг.</p>
+    </section>
+    <section class="beat">
+      <p class="beat__line">До вершины 2172 метра набора и&nbsp;весь рассвет.</p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
