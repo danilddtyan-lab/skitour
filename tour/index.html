@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f24">
+  <title>Прожить тур · Высота</title>
+  <meta name="description" content="Один день на скитуре от ночной парковки до солнечного гребня. Примерь камус, пройди серпантин и оставь свой след на спуске.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="vista" aria-hidden="true">
+    <div class="panorama"><div class="night"></div><div class="dawn"></div><div class="day"></div></div>
+    <canvas id="gl" hidden></canvas>
+    <svg class="woods" viewBox="0 0 1600 560" preserveAspectRatio="none"></svg>
+    <div class="headlamp"></div>
+    <div class="shade"></div>
+  </div>
+
+  <header class="hud">
+    <a href="/" class="back" aria-label="Высота, на главную"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7m-7-7h16"/></svg>Высота</a>
+    <div class="hud-tools">
+      <button type="button" class="sound" aria-label="Звуки гор" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6"/><path class="mute" d="M2 2l20 20" stroke-width="2.7"/></svg><span>Звук</span>
+      </button>
+      <button type="button" class="contents" aria-controls="list" aria-expanded="false">Главы<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    </div>
+  </header>
+  <nav id="list" aria-label="Главы тура" hidden>
+    <a href="#start">До рассвета<small>1240 м</small></a>
+    <a href="#skins">Камусы<small>1240 м</small></a>
+    <a href="#forest">Лес<small>1687 м</small></a>
+    <a href="#turns">Серпантин<small>2326 м</small></a>
+    <a href="#ridge">Гребень<small>2960 м</small></a>
+    <a href="#summit">Вершина<small>3412 м</small></a>
+    <a href="#changeover">Переход<small>3412 м</small></a>
+    <a href="#powder">Спуск<small>2240 м</small></a>
+    <a href="#finish">У машины<small>1240 м</small></a>
+  </nav>
+  <main id="track">
+    <section id="start" class="beat intro" tabindex="-1" aria-labelledby="start-title">
+      <div class="copy">
+        <p class="kicker"><span class="dot"></span>04:40 · Парковка</p>
+        <h1 id="start-title">До<br>рассвета</h1>
+        <p class="note">Гаснут фары. Под ногами скрипит наст. До первого света есть время дойти до леса.</p>
+        <a class="action" href="#skins">Начать подъём <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+      </div>
+    </section>
+    <section id="skins" class="beat equipment" tabindex="-1" aria-labelledby="skins-title">
+      <div class="copy">
+        <p class="kicker">У багажника</p><h2 id="skins-title">Лыжи в руки</h2>
+        <p class="note">В свете фонаря на камусе виден ворс. В одну сторону ладонь скользит, в другую цепляется.</p>
+      </div>
+      <div class="gear" data-gear="attach"></div>
+    </section>
+    <section id="forest" class="beat" tabindex="-1" aria-labelledby="forest-title">
+      <div class="copy">
+        <p class="kicker">За последней поляной</p><h2 id="forest-title">Шаг за шагом</h2>
+        <p class="note">Впереди между елями качается огонёк напарника. С каждым выдохом луч моего фонаря на миг белеет.</p>
+      </div>
+      <div class="breath" aria-hidden="true"></div>
+    </section>
+    <section id="turns" class="beat" tabindex="-1" aria-labelledby="turns-title">
+      <div class="copy">
+        <p class="kicker">Выше леса</p><h2 id="turns-title">Зигзаги</h2>
+        <p class="note">На каждом развороте долина переходит с одной стороны на другую. Оглядываюсь. За нами остаются две тонкие полосы.</p>
+      </div>
+      <svg class="switches" viewBox="0 0 380 400" aria-hidden="true">
+        <defs><path id="zigzag" d="M190 353 57 294Q40 287 58 278L310 211Q328 205 309 197L79 131Q63 125 81 115L190 52"/></defs>
+        <use href="#zigzag" class="edge"/><use href="#zigzag" class="ghost"/>
+        <path id="up-line" pathLength="1" d="M190 353 57 294Q40 287 58 278L310 211Q328 205 309 197L79 131Q63 125 81 115L190 52"/>
+        <circle class="peak-dot" id="heading-dot" cx="190" cy="353" r="6"/>
+      </svg>
+    </section>
+    <section id="ridge" class="beat" tabindex="-1" aria-labelledby="ridge-title">
+      <div class="copy">
+        <p class="kicker">На гребне</p><h2 id="ridge-title">Первый свет</h2>
+        <p class="note">Солнце уже тронуло вершины. Из ложбины к нам летит снежная пыль, а внизу ещё горят окна.</p>
+      </div>
+      <div class="spindrift" aria-hidden="true"></div>
+    </section>
+    <section id="summit" class="beat" tabindex="-1" aria-labelledby="summit-title">
+      <div class="copy">
+        <p class="kicker"><span class="dot"></span>Вершина · 3412 м</p><h2 id="summit-title">Тишина</h2>
+        <p class="note">Ставлю рюкзак на снег. Теперь видно и другую сторону хребта.</p>
+        <a class="action" href="#changeover">К спуску <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+      </div>
+    </section>
+    <section id="changeover" class="beat equipment" tabindex="-1" aria-labelledby="change-title">
+      <div class="copy">
+        <p class="kicker">Переход</p><h2 id="change-title">Снять камусы</h2>
+        <p class="note">Сухой треск клея. Камусы уходят под куртку, пятки встают в крепления. Ещё один щелчок.</p>
+      </div>
+      <div class="gear" data-gear="detach"></div>
+    </section>
+    <section id="powder" class="beat" tabindex="-1" aria-labelledby="powder-title">
+      <div class="copy">
+        <p class="kicker">Свежий снег</p><h2 id="powder-title">Твой след</h2>
+        <p class="note">Нарисуй повороты на снегу пальцем или мышью. Ползунком можно сместить линию целиком.</p>
+      </div>
+      <div class="powder-control">
+        <svg class="powder-art" viewBox="0 0 380 400" role="img" aria-label="Схематичный склон. Перемещай указатель от верхней точки к нижней.">
+          <rect class="slope" width="380" height="400"/>
+          <g class="snow-banks"></g>
+          <use href="#your-line" class="shadow"/>
+          <path id="your-line"/>
+          <circle cx="190" cy="52" r="6" class="peak-dot"/><circle cx="190" cy="353" r="5" fill="#203955"/>
+        </svg>
+        <input type="range" class="steering" min="-70" max="70" value="0" aria-label="Линия спуска левее или правее">
+        <button type="button" class="reset">Выпрямить след</button>
+        <a class="replay" href="#finish">К финишу ↓</a>
+      </div>
+    </section>
+    <section id="finish" class="beat" tabindex="-1" aria-labelledby="finish-title">
+      <div class="copy">
+        <p class="kicker">Снова у машины · 1240 м</p><h2 id="finish-title">Внизу</h2>
+        <p class="note">На капоте уже тает снег. Выше леса ещё видны наши повороты.</p>
+        <p class="tally">Набор 2172 м · Сброс 2172 м</p>
+        <div class="actions">
+          <a class="action" href="/planner/">Собрать выезд <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+          <a class="replay" href="#start">Заново</a>
+        </div>
+      </div>
+      <figure class="result">
+        <svg viewBox="0 0 380 400" role="img" aria-label="Рисунок лыжни на подъёме и спуске">
+          <g class="contours"></g>
+          <use href="#zigzag" class="ascent"/><path id="final-line"/>
+          <circle cx="190" cy="52" r="5" class="peak-dot"/><circle cx="190" cy="353" r="5"/>
+          <text x="190" y="29">3412 м</text><text x="190" y="382">1240 м</text>
+        </svg>
+        <figcaption>Пунктиром показан подъём, цветом твой спуск. Это рисунок путешествия, для навигации он не подходит.</figcaption>
+      </figure>
+    </section>
+  </main>
+  <div class="instrument">
+    <span class="height" aria-label="Высота"><b data-alt>1240</b> м</span>
+    <svg class="profile" viewBox="-4 -4 248 48" aria-hidden="true">
+      <path d="M0 40H30L60 32 90 20 120 8 150 0H180L210 22 240 40"/>
+      <path d="M0 40H30L60 32 90 20 120 8 150 0H180L210 22 240 40" class="graph-active"/>
+      <circle r="3.4" cx="0" cy="40"/>
+    </svg>
+    <a class="next" href="#skins" aria-label="Перейти к камусам"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+  </div>
+  <div id="loader" hidden role="status"><span data-loader-step>Снег</span><span class="loader__bar"><i data-loader-bar></i></span></div>
+  <noscript><p>Для интерактивной лыжни нужен JavaScript. <a href="/">Открыть атлас</a></p></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

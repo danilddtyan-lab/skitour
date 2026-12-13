@@ -1,39 +1,55 @@
-import './styles.css';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { Plush } from './Plush.js';
+import './styles/main.css';
+import { detectQuality } from './core/quality.js';
+import { Loader } from './core/Loader.js';
+import { initScroll } from './core/scroll.js';
+import { initEquipment } from './core/equipment.js';
+import { initTracks, initForest } from './core/tracks.js';
+import { initSound } from './core/sound.js';
+import { Stage } from './gl/Stage.js';
+import { startBenchmark } from './core/benchmark.js';
 
-gsap.registerPlugin(ScrollTrigger);
+const quality = detectQuality();
+const sound = initSound();
+initEquipment(sound);
+initTracks(sound);
+initForest();
+const journey=initScroll(sound,quality);
+const canvas=document.getElementById('gl');
+const overlay=document.getElementById('loader');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let stage;
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const low = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4;
-
-const canvas = document.getElementById('gl');
-if (!reduced) {
-  const context = canvas.getContext('webgl2', { antialias: false, powerPreference: low ? 'low-power' : 'high-performance' });
-  if (context?.getExtension('EXT_color_buffer_float')) {
-    try {
-      new Plush(canvas, { dpr: Math.min(devicePixelRatio || 1, low ? 1.45 : 1.65), low, context }).start();
-      canvas.addEventListener('webglcontextlost', () => { delete canvas.dataset.ready; });
-    } catch { delete canvas.dataset.ready; }
-  }
+function fallback(){
+  journey.setStage(null);
+  canvas.hidden=true;
+  overlay.remove();
+  stage?.dispose();
+  stage=null;
 }
 
-if (!reduced) {
-  const lenis = new Lenis({ lerp: 0.08 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-if (!reduced) gsap.utils.toArray('section').slice(1).forEach((el) => {
-  gsap.from(el.children, {
-    autoAlpha: 0,
-    y: 28,
-    duration: 1,
-    stagger: 0.1,
-    ease: 'power2.out',
-    scrollTrigger: { trigger: el, start: 'top 65%', toggleActions: 'play none none reverse' },
-  });
+motion.addEventListener?.('change',()=>{
+  quality.reduced=motion.matches;
+  if(quality.reduced)fallback();
+  window.dispatchEvent(new Event('resize'));
 });
+
+async function boot(){
+  document.documentElement.classList.toggle('is-low',quality.low);
+  const context=quality.reduced ? null : canvas.getContext('webgl2',{
+    alpha:true, antialias:!quality.low,
+    powerPreference:quality.low?'low-power':'high-performance',
+  });
+  if(!context){fallback();return;}
+  const renderer=new Stage(canvas,quality,context);
+  stage=renderer;
+  await new Loader(overlay).run([
+    ['Свет и снег',()=>renderer.compile()],
+    ['Первый кадр',()=>renderer.warmup()],
+  ]);
+  if(stage!==renderer)return;
+  canvas.addEventListener('webglcontextlost',fallback,{once:true});
+  journey.setStage(stage);
+  stage.start();
+  canvas.hidden=false;
+}
+boot().catch(fallback).then(()=>startBenchmark(stage));

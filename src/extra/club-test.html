@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Дневник</title>
+<style>
+* {box-sizing:border-box}
+body {font-family:Arial,sans-serif;background:#f6f8f9;font-size:16px;color:#112c40;margin:0}
+main {max-width:1216px;margin:40px auto;padding:0 clamp(16px,4vw,48px)}
+h1 {font-size:clamp(2.35rem,5.4vw,4.75rem);line-height:1.04;letter-spacing:-.05em}
+button {font-size:1rem;cursor:pointer}
+.btn {background:#112c40;border:1px solid #112c40;color:white;border-radius:5px;padding:.85rem 1rem;min-height:48px}
+.light {background:white;color:#112c40;border:1px solid #90a8b6}
+.link {background:none;color:#112c40;border:none;padding:0;text-decoration:underline;text-underline-offset:4px}
+.notice {padding:1rem;background:#e5eff4}
+</style></head>
+<body><main id="journal"></main><script type="module">
+import areas from '/data/routes/areas.json'
+import { mountClub } from './club.js'
+const page = new URLSearchParams(location.search).has('market') ? 'market' : 'journal'
+window.closeClub = mountClub(document.querySelector('main'),page,areas)
+</script></body></html>

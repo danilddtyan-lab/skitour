@@ -1,28 +1,19 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Камус</title>
-  <meta name="description" content="Весь сайт — ворс скитурного камуса. Расчеши его курсором или пальцем.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7fafb">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://s3.amazonaws.com https://gibs.earthdata.nasa.gov; connect-src 'self' https://api.open-meteo.com https://s3.amazonaws.com https://gibs.earthdata.nasa.gov ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; form-action 'self'">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" as="font" href="/inter-ru.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/ui/site.css">
+<!-- META -->
 </head>
 <body>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <main>
-    <section>
-      <h1>Камус</h1>
-      <p class="lead"><span class="brushing">Веди курсором или пальцем вниз: ворс ляжет и заблестит. Проведи вверх, и он встанет дыбом.</span><span class="still">Ворс лежит к пятке. Тонкие кончики ловят свет, а у основания видна тёмная ткань.</span></p>
-    </section>
-    <section>
-      <p class="line">Ворс лежит к пятке. Вперёд лыжа скользит, назад держит.</p>
-    </section>
-    <section>
-      <p class="line"><span class="brushing">Прокрути назад: ворс поднимется, как на склоне.</span><span class="still">Против движения ворс поднимается и цепляется за снег.</span></p>
-    </section>
-  </main>
-  <script type="module" src="/src/main.js"></script>
+<!-- SITE -->
+<script type="module" src="/src/site.js"></script>
 </body>
 </html>
