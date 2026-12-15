@@ -13,7 +13,7 @@ const level = (layer, zoom) => Math.min(Math.floor(zoom), layer === 'satellite' 
 const provider = (layer, date) => layer === 'street' ? street : layer === 'satellite' ?
   satellite + date + '/GoogleMapsCompatible_Level9/' : terrain
 
-export function sourceInfo({layer,zoom,center,places,date}) {
+export function sourceInfo({layer,zoom,center,places,date,single}) {
   const z = level(layer, zoom)
   const resolution = Math.ceil(metresPerPixel(z, center.y))
   const source = layer === 'satellite' ? '<a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA GIBS · Terra/MODIS</a> · ' + (/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '')
@@ -21,6 +21,7 @@ export function sourceInfo({layer,zoom,center,places,date}) {
     : layer === 'street' ? '<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/fixthemap">Правка</a>' : ''
   const details = {
     scheme: places ? 'Точки показывают расположение баз. Дорога и лыжня требуют проверки.' :
+      single ? 'Синяя линия показывает весь трек. Расстояния без учёта наклона.' :
       'Расстояния по координатам без учёта наклона. Синяя линия показывает подъём, оранжевый пунктир — спуск, если он задан.',
     street: 'Дороги по данным участников OpenStreetMap. Зимой проезд может измениться.',
     satellite: 'Обзорный снимок за выбранную дату, около 250 м на пиксель. Облака и пропуски возможны.',

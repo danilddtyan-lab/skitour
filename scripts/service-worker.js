@@ -11,6 +11,10 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await Promise.all(old.map(k=>caches.delete(k)))
  await self.clients.claim()
 })()))
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='vysota:claim'||!event.source?.url?.startsWith(self.registration.scope))return
+ event.waitUntil(self.clients.claim())
+})
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url)
  if(req.method!=='GET'||u.origin!==self.location.origin)return

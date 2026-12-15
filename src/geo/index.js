@@ -3,6 +3,7 @@ import {element, num} from './profile.js'
 import {assemble, exportSegments} from './files.js'
 import {mountMap} from './map.js'
 import {metrics} from './geometry.js'
+import {reviewLine} from './turn.js'
 
 export {mountMap} from './map.js'
 export {readTrack, exportTrack, exportSegments} from './files.js'
@@ -11,9 +12,9 @@ export {splitTrack, metrics, validateTrack, pointsOf, waypoints, validPosition} 
 export function mountExportHelp(container) {
   const help = element('details','geo-help')
   help.innerHTML = `<summary>Как открыть трек в навигаторе или Google Earth</summary>
-    <p><strong>GPX для навигатора.</strong> Скачай файл на телефон. В Gaia GPS открой Saved, нажми кнопку с тремя точками и выбери Import File. Найди GPX в загрузках. Проверь начало линии, разворот и финиш. <a target="_blank" rel="noopener" href="https://help.gaiagps.com/hc/en-us/articles/115003526267-Import-GPX-and-KML-files-into-the-Android-app">Android</a> · <a target="_blank" rel="noopener" href="https://help.gaiagps.com/hc/en-us/articles/115003639048-Import-GPX-and-KML-files-into-the-iOS-app">iOS</a>.</p>
+    <p><strong>GPX для навигатора.</strong> На телефоне открой Gaia GPS → Saved → меню с тремя точками → Import File. Выбери скачанный GPX. Сверь старт, финиш и разворот, если ты его отметил. <a target="_blank" rel="noopener" href="https://help.gaiagps.com/hc/en-us/articles/115003526267-Import-GPX-and-KML-files-into-the-Android-app">Android</a> · <a target="_blank" rel="noopener" href="https://help.gaiagps.com/hc/en-us/articles/115003639048-Import-GPX-and-KML-files-into-the-iOS-app">iOS</a>.</p>
     <p><strong>KML для Google Earth.</strong> На главной странице <a href="https://earth.google.com/web/" target="_blank" rel="noopener">Google Earth</a> на компьютере открой локальный редактор KML внизу слева и выбери файл с устройства. На телефоне открой меню создания и выбери локальный редактор. <a target="_blank" rel="noopener" href="https://developers.google.com/maps/documentation/earth/import-data">Инструкция Google</a>.</p>
-    <p>При выгрузке проверь, какие ориентиры включены. Файл содержит координаты. Настройки другого приложения определяют, куда они синхронизируются. До выезда проверь в авиарежиме, что видны и маршрут, и нужная карта.</p>`
+    <p>Перед отправкой проверь ориентиры в файле. В нём есть координаты, а другие приложения могут синхронизировать их с облаком. До выезда включи авиарежим и убедись, что видны и трек, и карта.</p>`
   container.replaceChildren(help)
   return () => help.remove()
 }
@@ -54,14 +55,14 @@ export function mountSegments(container,error,onUse) {
     }
     exports.append(b)
   }
-  wrapper.append(report,summary,form,map,element('p','muted','В одиночный участок войдёт только выбранная линия. При выгрузке всех участков сохранятся и общие ориентиры.'),exports)
+  wrapper.append(report,summary,form,map,element('p','muted','Чтобы сохранить общие ориентиры, скачай все участки. Отдельно можно открыть только линию.'),exports)
   container.replaceChildren(wrapper)
   let release,part
   const show=()=>{
     release?.()
     const i=Number(choice.value)
     try {
-      part=assemble({name:data.name+' · '+(i+1),lines:[data.lines[i]],marks:[]})
+      part=reviewLine(assemble({name:data.name+' · '+(i+1),lines:[data.lines[i]],marks:[]}))
       release=mountMap(map,{track:part})
       use.disabled=false
     } catch(e) {

@@ -67,7 +67,7 @@ export function assemble({lines, name, marks, whole=false}, fallbackName) {
   for (let i = 1; i < lines.length; i++) {
     if (!samePlace(points.at(-1), lines[i][0]) || points.at(-1).ele !== lines[i][0].ele) {
       if (marks.length > MAX_MARKS) throw Error('Уменьши число ориентиров до 200.')
-      const error = Error('В файле есть разрывы или несовпадающие высоты на стыке. Участки показаны отдельно.')
+      const error = Error('Линии не сходятся по координатам или высоте. Выбери участок отдельно.')
       error.code = 'SEPARATE_LINES'
       error.data = {name:trackName, lines, marks}
       throw error
@@ -83,6 +83,7 @@ export function assemble({lines, name, marks, whole=false}, fallbackName) {
     if (highest > 0) pivot = highest
   }
   const track = splitTrack({name: trackName, up: points, down: [], marks: []}, pivot)
+  if (track.down.length && lines.length !== 2) track.inferred = true
   const generated = waypoints(track)
   track.marks = marks.filter(m => !generated.some(p => p.name === m.name && samePlace(p, m)))
   validateTrack(track)

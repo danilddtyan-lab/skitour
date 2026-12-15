@@ -34,7 +34,7 @@ const home=()=>`<section class="vista">
  <label>${icon('pin',22)}<span>Откуда<input name="origin" autocomplete="off" maxlength="55" required value="Бишкек"></span></label>
  <label class="when">${icon('date',22)}<span>Дата выезда<input type="date" required name="date" aria-label="Дата выезда"><b id="pretty-date"></b></span>${icon('down',16)}</label>
  <label>${icon('time',22)}<span>Вернуться к<input type="time" required name="deadline" value="18:00"></span></label>
- <label>${icon('car',23)}<span>Транспорт<select name="mode">${options({taxi:'Такси',car:'Своя машина',minibus:'Маршрутка',bus:'Автобус',walk:'Пешком'})}</select></span>${icon('down',16)}</label>
+ <label>${icon('car',23)}<span>Транспорт<select name="mode">${options({taxi:'Такси','no-car':'Без авто',car:'Своя машина',minibus:'Маршрутка',bus:'Автобус',walk:'Пешком'})}</select></span>${icon('down',16)}</label>
  <button class="btn hot" type="submit">Собрать выезд ${icon('arrow',21)}</button></form>
  <div id="resume" hidden></div>
  <section class="block areas-home"><div class="bar"><h2>Районы для скитура</h2><a href="/routes/" class="all-link">Все районы ${icon('arrow',18)}</a></div>${areaList()}</section>

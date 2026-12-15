@@ -94,13 +94,13 @@ async function mount(){
   if(target){const {mountMap}=await import('./geo/index.js');mountMap(target,{places:places.filter(a=>a.id===main.dataset.id),activeId:main.dataset.id})}
  }
  if(!app)return
- if(page==='planner'){const {mountPlanner}=await import('./ui/plan-page.js');await mountPlanner(app,{areas,area,query,notice,report})}
+ if(page==='planner'){const {mountPlanner}=await import('./ui/plan-page.js');await mountPlanner(app,{areas,area,query,report:notice})}
  if(page==='map'){
   app.innerHTML='<h1>Карта скитура</h1><p class="lede">Ориентиры районов, не линии спуска. Схема доступна без сети; внешние подложки можно включить вручную.</p><div id="atlas-map"></div><div class="block"><h2>Районы</h2>'+places.map(a=>`<a class="btn light" href="${a.href}">${esc(a.name)}</a> `).join('')+'</div>'
   const {mountMap}=await import('./geo/index.js')
   mountMap(app.querySelector('#atlas-map'),{places,activeId:area?.id})
  }
- if(page==='track'){const {mountTrackPage}=await import('./ui/track-page.js');await mountTrackPage(app,{query,report,area})}
+ if(page==='track'){const {mountTrackPage}=await import('./ui/track-page.js');await mountTrackPage(app,{query,report:notice,area})}
  if(page==='gear'||page==='guide'){const {mountLearn}=await import('./content/learn.js');mountLearn(app,page)}
  if(page==='journal'){const {mountClub}=await import('./extra/club.js');mountClub(app,page,areas)}
  if(page==='conditions'){const {mountConditions}=await import('./ui/conditions.js');mountConditions(app,areas,area?.id);if(location.hash==='#alerts')app.querySelector('#alerts')?.scrollIntoView()}
@@ -109,4 +109,11 @@ async function mount(){
  app.removeAttribute('aria-busy')
 }
 mount().catch(showError)
-if(import.meta.env.PROD && 'serviceWorker' in navigator)navigator.serviceWorker.register('/offline.js').catch(()=>{document.documentElement.dataset.offline='unavailable'})
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+ const sw=navigator.serviceWorker
+ sw.register('/offline.js').then(()=>sw.ready).then(registration=>{
+  // A navigation started during installation can commit after the activation claim.
+  // Reclaim that page without reloading or discarding unsaved form fields.
+  if(!sw.controller)registration.active?.postMessage({type:'vysota:claim'})
+ }).catch(()=>{document.documentElement.dataset.offline='unavailable'})
+}

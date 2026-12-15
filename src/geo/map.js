@@ -5,7 +5,7 @@ import {tileLayer,layers,isTerrain,sourceInfo} from './tiles.js'
 import {compass} from './terrain.js'
 import {drawPerspective} from './perspective.js'
 
-export function mountMap(container,{track, places=[], activeId, onSelect} = {}) {
+export function mountMap(container,{track, places=[], activeId, onSelect, onSample} = {}) {
   if (track) validateTrack(track)
   const sites = places.filter(validPosition)
   const points = track ? waypoints(track) : sites
@@ -16,7 +16,7 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
   }
   const shell = element('section','geo-app')
   const ac = new AbortController()
-  const state = {center:{x:0.5,y:0.5},zoom:10,width:0,height:0,layer:'scheme',places:areaMode,
+  const state = {center:{x:0.5,y:0.5},zoom:10,width:0,height:0,layer:'scheme',places:areaMode,single:!!track && !track.down.length,
     date: new Date(Date.now() - 86400000*2).toISOString().slice(0,10)}
   const anchor = project(points[0]).x
   const toMap = p=>project(p,anchor)
@@ -24,7 +24,7 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
   const pins = points.map((p,index) => ({xy:toMap(p),index,name:p.name || 'Ориентир '+(index+1),
     style:areaMode || index === 0 ? 'point' : index === 1 && down.length ? 'turn' :
       index === (down.length ? 2 : 1) ? 'end' : 'waypoint'}))
-  let selected = areaMode ? Math.max(0,sites.findIndex(p=>p.id===activeId)) : 0
+  let selected = areaMode ? Math.max(0,sites.findIndex(p=>p.id===activeId)) : track.down.length ? 1 : 0
   let cursor = null, query = null, frame = 0, request = false, dead = false, gesture = false
   let labels = [], projected = [], selectedLayerNotice='', loading=false, perspective=false, detail=''
   const paths = [...up,...down,...pins.map(p=>p.xy)]
@@ -108,7 +108,7 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
   if (track) {
     for(const part of ['up','down']) {
       if(!track[part].length)continue
-      const chart = profile(track[part],part,inspect)
+      const chart = profile(track[part],part,inspect,!track.down.length)
       profiles[part]=chart
       chartArea.append(chart.section)
     }
@@ -256,8 +256,10 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
     refreshInfo()
     reveal(points[index],focus)
     if (areaMode)onSelect?.(points[index].id)
+    else onSample?.(null)
   }
-  function inspect(point,part,index) {
+  function inspect(point,part,index,choose=true) {
+    if (choose) onSample?.(part === 'up' ? index : track.up.length - 1 + index)
     cursor=point;query=null
     for (const [key,c] of Object.entries(profiles))c.update(index,key===part)
     refreshInfo()
@@ -284,6 +286,7 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
       if(index>=0)return inspect(track[part][index],part,index)
     }
     query=unproject(v.geo(x,y));cursor=null
+    onSample?.(null)
     for (const c of Object.values(profiles))c.update(0,false)
     refreshInfo();schedule()
   }
@@ -412,6 +415,13 @@ export function mountMap(container,{track, places=[], activeId, onSelect} = {}) 
     resizeObserver.disconnect();ac.abort();tiles.destroy()
     for(const c of Object.values(profiles))c.destroy?.()
     shell.remove()
+  }
+  // Use a sample of the imported line, never a free-hand point on the map.
+  cleanup.locateSample = index => {
+    if (!track || !Number.isInteger(index) || index < 0) return
+    const part = index < track.up.length ? 'up' : 'down'
+    const local = part === 'up' ? index : index - track.up.length + 1
+    if (track[part][local]) inspect(track[part][local],part,local,false)
   }
   cleanup.select = id=>{
     const index=sites.findIndex(p=>p.id===id)

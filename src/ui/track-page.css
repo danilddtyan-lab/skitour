@@ -1,0 +1,62 @@
+/* Local track workspace: the selected point, profile and next action stay together. */
+.track-intro {display: grid; align-items: center; gap: 18px}
+.track-file {position: relative; max-width: 100%; text-align: center}
+.track-file.light {border-color: var(--muted)}
+.track-file:focus-within {outline: 3px solid var(--accent); outline-offset: 4px}
+.track-file input {position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer}
+.track-file input::file-selector-button {cursor: pointer}
+#track-status:not(:empty) {color: var(--ink); margin-top: 16px; font-size: 15px}
+#track-tools {margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line)}
+#track-tools > * {margin-block: 0}
+#track-name {overflow-wrap: anywhere; font-size: clamp(22px,2vw,30px)}
+#track-metrics {margin-top: 6px; color: var(--muted)}
+#jump-controls {min-height: 46px; font-weight: 680}
+#track-grid {
+  --control-line: #647f90;
+  --ascent: #135985;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 12px
+}
+#track-grid #track-map {margin: 0}
+#track-map .geo-app {border-radius: var(--radius)}
+#track-controls {font-size: 15px}
+#track-controls h3 {font-size: 23px}
+#track-controls :is(.btn,.link) {width: 100%; text-align: center; scroll-margin-block-end: 110px}
+#track-controls .link {min-height: 46px}
+#track-controls p {margin-top: 10px}
+#split-panel {scroll-margin-block-start: 14px}
+#turn-editor {margin: 16px 0 6px}
+.sample-picker {display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; margin-top: 6px; gap: 6px}
+.sample-picker button {background: var(--paper); border: 1px solid var(--control-line); border-radius: 6px; min-height: 48px}
+.sample-picker button:not(:disabled):hover {border-color: var(--accent); color: var(--accent)}
+#turn-editor #split-at, #track-part, #track-controls .btn.light {border-color: var(--control-line)}
+#turn-editor #split-at {font-weight: 650; text-align: center; font-size: 18px; margin: 0}
+#turn-coords {font-size: 14px; color: var(--muted); margin-bottom: 12px; overflow-wrap: anywhere}
+#turn-editor:has([aria-invalid="true"]) + #turn-preview #turn-coords {color: var(--accent)}
+#climb-note {margin-bottom: 14px; font-weight: 590}
+#turn-parts {border-top: 1px solid var(--line); margin: 12px 0}
+#turn-parts p {display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; padding-block: 10px}
+#turn-parts b {font-weight: 660; color: var(--ascent)}
+#turn-parts p+p {border-top: 1px solid var(--line)}
+#turn-parts p+p b {color: var(--accent)}
+#turn-parts b::before {content: ''; display: inline-block; width: 18px; margin: 0 6px 4px 0; border-top: 3px solid}
+#turn-parts p+p b::before {border-top-style: dashed}
+#track-actions:not([hidden]) {display: grid; gap: 12px; margin-top: 9px}
+.track-exports {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px}
+.track-exports .btn {padding-inline: 8px}
+@media (min-width: 720px) {
+  .track-intro {grid-template-columns: minmax(0,1fr) auto}
+}
+@media (min-width: 980px) {
+  #jump-controls {display: none}
+  #track-tools > div {display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline}
+  #track-grid:has(#track-controls:not([hidden])) {grid-template-columns: minmax(0,1fr) clamp(352px,31vw,425px); gap: var(--gap); margin-top: 20px}
+  #track-controls .slab {padding: 21px}
+}
+@media (max-width: 366px) {
+  #turn-parts p {display: grid}
+  .track-exports .btn {font-size: 14px; padding-inline: 4px}
+}

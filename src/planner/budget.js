@@ -95,7 +95,7 @@ function checkTransport(legs, date, back, checks) {
     if (fixed && (!Array.isArray(leg.departures) || !leg.departures.length ||
         !leg.departures.every(minute))) return noPlan('Уточните время отправления транспорта ' + where + '.');
     if (leg.kind === 'personal' && fixed) checks.notices.add('Время рейса ' + where + ' указано вами. Сверьте его с перевозчиком.');
-    if (leg.mode === 'taxi') checks.notices.add('Заранее согласуйте подачу такси и место встречи.');
+    if (leg.mode === 'taxi') checks.notices.add('Заранее договорись с таксистом о времени и месте встречи.');
   }
   return null;
 }
@@ -134,7 +134,7 @@ function chain(legs, time, reverse, factor, buffer = 0) {
 function budget(o, factor) {
   const { date, start, deadline, sunset, sunrise, upKm, downKm, gain, loss, upRate = 4, downRate = 10,
     transition = 15, buffer = 30, stops = 0, lightBuffer = 60, outbound, inbound,
-    maxDuration, maxGain, maxKm } = o;
+    maxDuration, maxGain, maxKm, returnGain = 0 } = o;
   if (!Number.isFinite(utcDay(date))) return noPlan('Укажите дату выезда.');
   if (!minute(start) || !minute(deadline) || deadline <= start) return noPlan('Возвращение должно быть позже старта в тот же день.');
   if (!minute(sunset) || (sunrise != null && (!minute(sunrise) || sunrise >= sunset))) {
@@ -147,7 +147,8 @@ function budget(o, factor) {
   }
   const up = phase(o.upSegments ?? [{ km: upKm, vertical: gain }], upRate);
   const down = phase(o.downSegments ?? [{ km: downKm, vertical: loss }], downRate);
-  if (!up || !down) return noPlan('Укажите расстояния, набор, сброс и темп для обоих участков.');
+  if (!up || !down) return noPlan('Укажи расстояния, набор, сброс и темп для обоих участков.');
+  if (!nonNegative(returnGain)) return noPlan('Сверь набор после разворота. Введи 0, только если его нет.');
   const checks = { notices: new Set(), stale: false };
   const error = checkTransport(outbound, date, false, checks) || checkTransport(inbound, date, true, checks);
   if (error) return error;
@@ -155,7 +156,10 @@ function budget(o, factor) {
   if (!outward) return noPlan('После выбранного старта не удаётся добраться до начала подъёма в тот же день.', 'late');
   const ascentStart = outward.time;
   if (sunrise != null && ascentStart < sunrise) checks.notices.add('По плану подъём начнётся до восхода.');
-  const upMinutes = ceil(up.minutes * factor), downMinutes = ceil(down.minutes * factor);
+  // The return leg already includes the entire horizontal distance. Add only
+  // the vertical work of climbing again, then round the whole leg once.
+  const upMinutes = ceil(up.minutes * factor);
+  const downMinutes = ceil((down.minutes + 60 * (returnGain / 100) / upRate) * factor);
   const summit = ascentStart + upMinutes + stops;
   const finish = summit + transition + downMinutes;
   if (!minute(finish)) return noPlan('Спуск закончится уже на следующий день. Сократите план.', 'late');
@@ -188,8 +192,10 @@ function budget(o, factor) {
   const totalPrice = rides.every(l => l.price != null || l.mode === 'walk')
     ? rides.reduce((sum, l) => sum + (l.price ?? 0), 0) : null;
   let reason = '';
-  if (maxKm != null && up.km + down.km > maxKm + 1e-9) reason = 'Длина подъёма и спуска превышает ваш лимит на день.';
-  else if (maxGain != null && up.vertical > maxGain) reason = 'Набор высоты превышает ваш лимит.';
+  if (maxKm != null && up.km + down.km > maxKm + 1e-9) reason = 'Длина подъёма и спуска превышает твой лимит на день.';
+  else if (maxGain != null && up.vertical + returnGain > maxGain) reason = returnGain
+    ? 'Набор за день с учётом обратного пути превышает твой лимит.'
+    : 'Набор высоты превышает твой лимит.';
   else if (slack < 0) {
     if (limit === 'light') reason = 'С учётом резерва до заката не хватает ' + (-slack) + ' мин.';
     else if (durationBound) reason = 'План выходит за ваш лимит длительности выезда.';
@@ -197,7 +203,7 @@ function budget(o, factor) {
   }
   const status = reason ? 'late' : slack < 30 || checks.stale ? 'tight' : 'ok';
   if (!reason) {
-    if (checks.stale) reason = 'Данные о дороге старше 30 дней. Перепроверьте их перед выездом.';
+    if (checks.stale) reason = 'Данные о дороге старше 30 дней. Проверь их перед выездом.';
     else if (status === 'tight') reason = 'До расчётного предела разворота меньше получаса.';
     else reason = 'План укладывается в заданные ограничения.';
   }
@@ -225,7 +231,7 @@ export function turnaroundOptions(options, points) {
     name: point?.name,
     result: computeTripBudget({
       ...options, upSegments: undefined, downSegments: undefined,
-      upKm: point?.upKm, gain: point?.gain, downKm: point?.downKm, loss: point?.loss,
+      upKm: point?.upKm, gain: point?.gain, downKm: point?.downKm, loss: point?.loss, returnGain: point?.returnGain,
     }),
     distance: point?.upKm,
   })) : [];
