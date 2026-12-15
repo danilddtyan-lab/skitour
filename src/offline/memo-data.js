@@ -3,6 +3,7 @@ import { clock, dur, formatDate, modes } from '../ui/shared.js'
 import { emergency } from '../content/sources.js'
 import { validateTrack, waypoints } from '../geo/geometry.js'
 import { computeTripBudget } from '../planner/budget.js'
+import { heightsNote } from '../geo/turn.js'
 
 const clean = s => String(s ?? '').replace(/[\s\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]+/gu,' ').trim()
 const join = (...fields) => fields.map(clean).filter(Boolean).join(' · ')
@@ -61,8 +62,9 @@ function checked(plan) {
 export function memoContent(plan) {
   const r = checked(plan)
   const { options: o, track } = plan
-  const title = clean(plan.name) || clean(plan.areaName) || 'Мой выезд'
-  const trip = join(plan.origin ? 'Старт — ' + clean(plan.origin) : '', clean(plan.areaName) !== title ? plan.areaName : '')
+  const automaticName = plan.name === plan.areaName + ' · ' + o.date
+  const title = (automaticName ? clean(track?.name) : clean(plan.name)) || clean(plan.areaName) || 'Мой выезд'
+  const trip = join(plan.origin ? 'Старт: ' + clean(plan.origin) : '', clean(plan.areaName) !== title ? plan.areaName : '')
   const contacts = (plan.emergency?.length ? plan.emergency : emergency).map(({number,name}) => ({ number:clean(number), name:clean(name) }))
   const transition = o.transition ?? 15
   const hasRide = r.inbound.some(l => l.mode !== 'walk')
@@ -76,8 +78,8 @@ export function memoContent(plan) {
   const rows = [
     ...roadRows(r.outbound),
     {time:clock(r.ascentStart), event:'Подъём', detail:join(metrics(o, 'up'), dur(r.upMinutes), o.stops ? 'остановки ' + dur(o.stops) : '')},
-    {time:clock(r.summit), event:'Верхняя точка по плану', detail:join(plan.pointName, 'переход ' + dur(transition))},
-    {time:clock(r.summit + transition), event:'Спуск', detail:join(metrics(o, 'down'), dur(r.downMinutes))},
+    {time:clock(r.summit), event:'На развороте по плану', detail:join(plan.pointName, 'переход ' + dur(transition))},
+    {time:clock(r.summit + transition), event:o.returnGain ? 'Спуск с повторным набором' : 'Спуск', detail:join(metrics(o, 'down'), o.returnGain ? '+' + km(o.returnGain) + ' м' : '', dur(r.downMinutes))},
     {time:clock(r.finish), event:'Конец спуска по плану', detail:''},
     ...roadRows(r.inbound)
   ]
@@ -90,8 +92,8 @@ export function memoContent(plan) {
     join((hasRide ? 'До посадки ' : 'До срока возврата ') + dur(o.buffer ?? 30), 'до заката ' + dur(o.lightBuffer ?? 60)),
     join(minute(o.sunrise) ? 'Восход ' + clock(o.sunrise) : '', 'Закат ' + clock(o.sunset), 'в ущелье тень возможна раньше'),
     r.totalPrice != null && r.outbound.length + r.inbound.length ? 'Стоимость дороги по плану — ' + r.totalPrice + ' сом' : '',
-    r.inbound.length ? 'Обратный путь показан по самым поздним подходящим отправлениям. Время пересадок уже учтено.' : '',
-    delay, ...(r.notices || []),
+    r.inbound.length ? 'Время выезда обратно указано с учётом запаса и пересадок. Это последний подходящий по плану вариант.' : '',
+    delay, heightsNote(track,o), ...(r.notices || []),
     r.outbound.concat(r.inbound).some(l => !l.checkedAt && l.mode !== 'walk') ? 'Есть участки без даты проверки. Уточни дорогу перед стартом.' : ''
   ].filter(Boolean))]
   const points = track ? waypoints(track).map((p,i) => ({
@@ -106,7 +108,7 @@ export function memoContent(plan) {
     turn:clock(r.turn), slack:dur(r.slack).trim(), limit:limit[r.limit],
     back, rows, remarks, notes:clean(plan.notes), points,
     compactCount:track ? (track.down.length ? 3 : 2) + 6 : 0, contacts,
-    footer:join(creation,'Личный расчёт. Проверь условия и решение группы на месте.'),
-    basis:'Предел по времени не подтверждает безопасность склона. При необходимости развернись раньше.'
+    footer:join(creation,'На месте проверь условия и обсуди решение с группой.'),
+    basis:'Расчёт времени не оценивает безопасность склона. При необходимости развернись раньше.'
   }
 }

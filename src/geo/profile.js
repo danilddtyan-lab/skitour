@@ -16,13 +16,13 @@ export function iconButton(name,paths) {
   button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths+'"/></svg>'
   return button
 }
-export function profile(points, side, onInspect) {
+export function profile(points, side, onInspect, whole = false) {
   const section = element('section','geo-profile geo-'+side)
   const head = element('div','geo-ph')
   const ascent = side === 'up'
   const {km,gain,loss,min,max} = metrics(points)
-  const title = ascent ? 'Подъём' : 'Спуск'
-  const stat = num(km) + ' км' + (min == null ? '' : ' · '+(ascent ? '+'+num(gain) : '−'+num(loss))+' м')
+  const title = whole ? 'Линия' : ascent ? 'Подъём' : 'Спуск'
+  const stat = num(km) + ' км' + (min == null || whole ? '' : ' · '+(ascent ? '+'+num(gain) : '−'+num(loss))+' м')
   head.append(element('strong','',title),element('span','',stat))
   section.append(head)
   const output = element('div','geo-readout')
@@ -43,7 +43,8 @@ export function profile(points, side, onInspect) {
       output.textContent=num(cumulative[index])+' км · '+(p.ele==null?'высота неизвестна':num(p.ele)+' м')
       cursor.setAttribute('aria-valuetext',output.textContent)
     }
-    cursor.oninput=cursor.onfocus=()=>onInspect(points[Number(cursor.value)],side,Number(cursor.value))
+    cursor.oninput=()=>onInspect(points[Number(cursor.value)],side,Number(cursor.value))
+    cursor.onfocus=()=>onInspect(points[Number(cursor.value)],side,Number(cursor.value),false)
     refresh(0,false)
     section.append(element('p','geo-readout','Высоты указаны не для всех точек. Набор и сброс неизвестны.'),cursor,output)
     return {section, update:refresh}
@@ -111,9 +112,9 @@ export function profile(points, side, onInspect) {
     }
     return l && f - x(l-1) < x(l) - f ? l-1 : l
   }
-  const select = index => {
+  const select = (index, choose = true) => {
     update(index)
-    onInspect(points[index],side,index)
+    onInspect(points[index],side,index,choose)
   }
   // Distance and sample index are different axes, so pointer interactions use
   // distance while a native range input keeps one-point keyboard steps.
@@ -124,10 +125,11 @@ export function profile(points, side, onInspect) {
     select(pointAt(e.clientX))
   }
   field.onpointermove = e => {
-    if (e.pointerType === 'mouse' || field.hasPointerCapture(e.pointerId)) select(pointAt(e.clientX))
+    const pressed = field.hasPointerCapture(e.pointerId)
+    if ((!whole && e.pointerType === 'mouse') || pressed) select(pointAt(e.clientX),pressed)
   }
   slider.oninput = () => select(Number(slider.value))
-  slider.onfocus = () => select(last)
+  slider.onfocus = () => select(last,false)
   update(0,false)
   slider.value='0'
   output.textContent = 'Веди по профилю, чтобы увидеть точку.'
