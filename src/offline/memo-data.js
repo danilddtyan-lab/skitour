@@ -11,17 +11,17 @@ const km = n => n.toLocaleString('ru-RU',{ maximumFractionDigits: 2 })
 const shortDate = date => date.split('-').reverse().join('.')
 const limit = { transport: 'Ограничивает дорога домой', light: 'Ограничивает световой день', both: 'Ограничивают дорога и свет' }
 
-function road(legs) {
+export function roadRows(legs) {
   return legs.map(leg => {
     const path = [leg.from, leg.to].map(clean).filter(Boolean).join(' → ')
     return {
       time: clock(leg.depart),
-      event: join(modes[leg.mode], path),
+      event: join(modes[leg.mode], leg.service, path),
       detail: join(
         'До ' + clock(leg.arrival),
-        leg.reserveBefore ? 'запас перед выходом ' + dur(leg.reserveBefore) : '',
+        leg.reserveBefore ? 'быть на месте к ' + clock(leg.depart - leg.reserveBefore) + ' (запас ' + dur(leg.reserveBefore).trim() + ')' : '',
         leg.price != null ? leg.price + ' сом' : '',
-        leg.checkedAt ? 'проверка ' + shortDate(leg.checkedAt) : ''
+        leg.checkedAt ? (leg.kind === 'personal' ? 'твоя проверка ' : 'проверка ') + shortDate(leg.checkedAt) : ''
       )
     }
   })
@@ -51,7 +51,7 @@ function checked(plan) {
   const keys = ['status','turn','summit','ascentStart','finish','slack','depart','arrival','limit']
   if (keys.some(key => current[key] !== r[key]) ||
       ['outbound','inbound'].some(side => current[side].length !== r[side].length ||
-        current[side].some((leg,i) => ['mode','depart','arrival','from','to'].some(key => leg[key] !== r[side][i][key])))) {
+        current[side].some((leg,i) => ['mode','depart','arrival','from','to','reserveBefore','service','checkedAt'].some(key => leg[key] !== r[side][i][key])))) {
     throw Error('Параметры изменились. Рассчитай выезд заново перед сохранением.')
   }
   if (plan.track) validateTrack(plan.track)
@@ -70,16 +70,16 @@ export function memoContent(plan) {
   const firstLeg = r.inbound[0]
   const back = [
     ...(firstLeg && firstLeg !== ride ? [join('Выйти пешком до ' + clock(firstLeg.depart), firstLeg.to)] : []),
-    ...(ride ? [join(modes[ride.mode] + ' ' + clock(ride.depart), ride.from)] : []),
+    ...(ride ? [join(modes[ride.mode] + ' ' + clock(ride.depart), ride.service, ride.from)] : []),
     join((firstLeg ? 'Возвращение ' : 'Финиш ') + clock(r.arrival), 'срок ' + clock(o.deadline))
   ]
   const rows = [
-    ...road(r.outbound),
+    ...roadRows(r.outbound),
     {time:clock(r.ascentStart), event:'Подъём', detail:join(metrics(o, 'up'), dur(r.upMinutes), o.stops ? 'остановки ' + dur(o.stops) : '')},
     {time:clock(r.summit), event:'Верхняя точка по плану', detail:join(plan.pointName, 'переход ' + dur(transition))},
     {time:clock(r.summit + transition), event:'Спуск', detail:join(metrics(o, 'down'), dur(r.downMinutes))},
-    {time:clock(r.finish), event:'Конец спуска', detail:''},
-    ...road(r.inbound)
+    {time:clock(r.finish), event:'Конец спуска по плану', detail:''},
+    ...roadRows(r.inbound)
   ]
   const cautious = r.cautious
   const delay = cautious && join('Если движение на ' + o.uncertaintyPct + '% дольше',
@@ -90,6 +90,7 @@ export function memoContent(plan) {
     join((hasRide ? 'До посадки ' : 'До срока возврата ') + dur(o.buffer ?? 30), 'до заката ' + dur(o.lightBuffer ?? 60)),
     join(minute(o.sunrise) ? 'Восход ' + clock(o.sunrise) : '', 'Закат ' + clock(o.sunset), 'в ущелье тень возможна раньше'),
     r.totalPrice != null && r.outbound.length + r.inbound.length ? 'Стоимость дороги по плану — ' + r.totalPrice + ' сом' : '',
+    r.inbound.length ? 'Обратный путь показан по самым поздним подходящим отправлениям. Время пересадок уже учтено.' : '',
     delay, ...(r.notices || []),
     r.outbound.concat(r.inbound).some(l => !l.checkedAt && l.mode !== 'walk') ? 'Есть участки без даты проверки. Уточни дорогу перед стартом.' : ''
   ].filter(Boolean))]

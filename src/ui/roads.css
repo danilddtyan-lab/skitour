@@ -1,0 +1,50 @@
+/* Keep the outbound and return journeys distinct even on a narrow phone. */
+#trip-plan, #budget-result {max-width: 1050px}
+#trip-plan .plan-step {max-width: none}
+#trip-plan #access-note {margin: 14px 0 0}
+#access-note:not(:empty) {padding: 12px 16px; border-left: 3px solid #68879b; background: #f7fafc}
+#access-note p {font-size: 15px}
+.road-pair {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 22px 0 10px}
+.road-pair h3, .road-times h3 {font-size: 21px}
+.road-pair .btn {font-size: 14px; padding: 10px 14px}
+.road-leg {margin: 0 0 14px; padding: 0; min-width: 0; border: 0; border-bottom: 1px solid #bdcfd9}
+.road-leg legend {font-size: 15px; padding: 16px 0 12px; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere}
+.road-leg legend b {font-weight: 620}
+.road-leg legend span {display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: white; font-size: 13px; font-weight: 640; margin-right: 5px}
+.road-fields {display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; align-items: end}
+.road-fields > label:only-child, .road-fields > label:nth-child(3):last-child, .road-schedule .road-fields > label {grid-column: 1/-1}
+.road-leg .road-fields label, .road-leg .road-schedule label {gap: 0}
+.road-leg .link, .road-leg summary {font-size: 14px; min-height: 44px; color: var(--muted)}
+.road-leg .link {margin-bottom: 4px}
+.road-leg .link:hover {color: var(--accent)}
+.road-times {margin: 20px 0; padding: clamp(14px, 2.4vw, 24px); border-radius: var(--radius); background: var(--paper); font-size: 15px}
+.road-times ol {list-style: none; padding: 0; margin: 14px 0 0}
+.road-times li {display: grid; grid-template-columns: 54px minmax(0, 1fr); border-left: 2px solid #bad0dd; padding-left: 14px; margin: 0; position: relative; overflow-wrap: anywhere}
+.road-times li::before {content: ''; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: white}
+.road-times li:not(:last-child) {padding-bottom: 16px}
+.road-times small {display: block; margin-top: 2px}
+.road-times p {margin: 16px 0; padding: 12px; background: var(--base); border-radius: 6px; max-width: none}
+#budget-result {scroll-margin-top: 16px; margin-top: 24px}
+#budget-result .time-result {margin: 20px 0; line-height: 1.25}
+#budget-result .time-result dt {font-size: 14px}
+#budget-result .time-result dd {color: var(--ink)}
+#budget-result .time-result div:first-child dd {color: #9c3711}
+#budget-result .actions {margin-top: 20px}
+#budget-result h2 {overflow-wrap: anywhere}
+#budget-result > .slab > p {max-width: 78ch}
+#budget-result details + p {margin-top: 12px}
+@media (max-width: 850px) {
+  .road-pair {grid-template-columns: minmax(0, 1fr); gap: 28px}
+  .road-schedule .road-fields {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .road-schedule .road-fields > label {grid-column: auto}
+  .road-pair .btn {width: 100%}
+}
+@media (max-width: 550px) {
+  .road-schedule .road-fields {grid-template-columns: minmax(0, 1fr)}
+  .road-fields > label:nth-child(n+3) {grid-column: 1/-1}
+  #trip-plan .btn, #budget-result .btn {width: 100%}
+}
+@media (max-width: 380px) {
+  .road-fields {grid-template-columns: minmax(0, 1fr)}
+  .road-times li {grid-template-columns: 48px minmax(0, 1fr); padding-left: 10px}
+}
